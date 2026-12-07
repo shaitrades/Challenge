@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Muscle Gain">
+    <meta name="theme-color" content="#0A0A0C">
+    <title>Muscle Gain 4-Day Split</title>
+    <!-- Cache-busting version parameter -->
+    <script src="https://cdn.tailwindcss.com?v=3.4.4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        oled: '#0A0A0C',
+                        card: '#121216',
+                        cardHover: '#18181E',
+                        borderDark: '#26262E',
+                        indigoAccent: '#6366F1',
+                        violetAccent: '#8B5CF6',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0A0A0C;
+            color: #F4F4F6;
+            -webkit-tap-highlight-color: transparent;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+            overscroll-behavior-y: none;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none; margin: 0;
+        }
+        .ios-blur {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .hidden { display: none !important; }
+        svg { max-width: 24px; max-height: 24px; display: inline-block; }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-300">
+
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 bg-oled/85 ios-blur border-b border-borderDark px-4 py-3">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+                    <span class="text-[11px] font-mono uppercase tracking-widest text-indigo-400 font-semibold">HYPERTROPHY PHASE</span>
+                </div>
+                <h1 class="text-lg font-bold tracking-tight text-white mt-0.5">Muscle Gain Split</h1>
+            </div>
+            <button id="openTimerBtn" onclick="openTimerModal()" class="flex items-center gap-2 bg-card border border-borderDark hover:border-violet-500/50 active:scale-95 transition-all px-3 py-1.5 rounded-full shadow-inner">
+                <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span id="headerTimerText" class="font-mono text-xs font-semibold text-zinc-200">Rest Timer</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-md mx-auto px-4 pt-3 pb-8">
+
+        <!-- VIEW 1: WORKOUT TRACKER -->
+        <section id="view-workout" class="space-y-4">
+            
+            <!-- Day Selector -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" id="daySelectorContainer">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Current Day Banner -->
+            <div class="bg-gradient-to-br from-card to-[#161622] border border-borderDark rounded-2xl p-4 shadow-lg">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span id="currentDayTag" class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">DAY 1</span>
+                        <h2 id="currentDayTitle" class="text-xl font-bold text-white mt-1.5">Upper Body</h2>
+                        <p id="currentDaySubtitle" class="text-xs text-zinc-400 mt-0.5 leading-relaxed">Push & Pull Focus. 3-4 working sets.</p>
+                    </div>
+                    <button onclick="advanceToNextDay()" class="shrink-0 bg-zinc-800/80 hover:bg-zinc-700 active:scale-95 text-xs font-medium text-zinc-200 px-3 py-2 rounded-xl border border-zinc-700/70 flex items-center gap-1">
+                        <span>Next</span>
+                        <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+                <div class="mt-3 pt-3 border-t border-borderDark/80 flex items-center justify-between text-xs">
+                    <span class="text-zinc-400 font-medium">Session Progress</span>
+                    <span id="workoutProgressText" class="font-mono text-indigo-400 font-semibold">0 / 0 Sets</span>
+                </div>
+                <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden mt-1.5">
+                    <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-400 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Exercises Container -->
+            <div id="exercisesContainer" class="space-y-3.5">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Post Workout / Complete Button -->
+            <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-4 shadow-lg">
+                <div class="col-span-2">
+                    <label class="block text-[11px] font-mono text-zinc-400 mb-1">Session Notes & Energy</label>
+                    <input type="text" id="workoutNoteInput" placeholder="How did the pump feel today?" oninput="saveDraftWorkout()" class="w-full bg-oled border border-borderDark focus:border-indigo-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                </div>
+                <button onclick="completeAndLogWorkout()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-400 hover:to-violet-400 active:scale-[0.99] text-white font-bold text-sm tracking-wide shadow-lg shadow-indigo-500/20 transition flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    <span>Log Session to Journal</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 2: JOURNAL -->
+        <section id="view-journal" class="hidden space-y-4">
+            <!-- Stats -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-card border border-borderDark rounded-2xl p-3">
+                    <div class="text-[10px] font-mono uppercase text-zinc-400">Total Workouts</div>
+                    <div id="statTotalSessions" class="text-xl font-bold font-mono text-white mt-0.5">0</div>
+                </div>
+            </div>
+
+            <div class="bg-card border border-borderDark rounded-2xl p-3 space-y-2.5">
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <input type="text" id="journalSearchInput" oninput="renderJournalEntries()" placeholder="Search history..." class="w-full bg-oled border border-borderDark focus:border-indigo-500 rounded-xl pl-9 pr-3 py-2 text-xs text-white outline-none">
+                </div>
+            </div>
+
+            <!-- List -->
+            <div id="journalEntriesContainer" class="space-y-3"></div>
+        </section>
+
+        <!-- VIEW 3: PROTOCOL DETAILS -->
+        <section id="view-protocol" class="hidden space-y-4">
+            <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
+                <span class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Trainer's Plan</span>
+                <h2 class="text-lg font-bold text-white">4-Day Muscle Gain Split</h2>
+                <p class="text-xs text-zinc-300 leading-relaxed">
+                    Designed for hypertrophy. Focus on consistent progressive overload on the 3 main working sets. If you feel highly energetic, push for a 4th set on the compound movements.
+                </p>
+                <ul class="text-xs text-zinc-400 space-y-2 list-disc pl-4 mt-2">
+                    <li><strong>Day 1:</strong> Upper Body (Push & Pull Focus)</li>
+                    <li><strong>Day 2:</strong> Lower Body (Quads & Glutes Focus)</li>
+                    <li><strong>Day 3:</strong> Rest / Light Mobility</li>
+                    <li><strong>Day 4:</strong> Upper Body (Shoulder, Back & Arms Tone)</li>
+                    <li><strong>Day 5:</strong> Lower Body (Posterior Chain & Core)</li>
+                    <li><strong>Day 6 & 7:</strong> Rest / Recovery</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Timer Modal -->
+    <div id="timerModal" class="fixed inset-0 z-50 hidden bg-black/80 ios-blur flex items-center justify-center p-4">
+        <div class="bg-card border border-borderDark rounded-3xl max-w-sm w-full p-6 text-center space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono uppercase tracking-widest text-violet-400 font-semibold">Rest Timer</span>
+                <button onclick="closeTimerModal()" class="text-zinc-400 hover:text-white p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="relative w-44 h-44 mx-auto flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border-4 border-violet-500/40 bg-gradient-to-b from-violet-500/10 to-indigo-500/10"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <span id="modalTimerDisplay" class="text-4xl font-bold font-mono text-white tracking-tight">01:30</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="startRestTimer(60)" class="py-2 rounded-xl bg-oled border border-borderDark hover:border-violet-500/50 text-xs font-mono text-zinc-200">60s</button>
+                <button onclick="startRestTimer(90)" class="py-2 rounded-xl bg-oled border border-violet-500/60 text-xs font-mono text-violet-300 font-semibold">90s Def</button>
+                <button onclick="startRestTimer(120)" class="py-2 rounded-xl bg-oled border border-borderDark hover:border-violet-500/50 text-xs font-mono text-zinc-200">120s</button>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button onclick="stopRestTimer()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-xs font-semibold text-zinc-300">Reset</button>
+                <button onclick="closeTimerModal()" class="flex-1 py-2.5 rounded-xl bg-indigo-500 text-xs font-bold text-white">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exercise Visual Modal -->
+    <div id="exerciseModal" class="fixed inset-0 z-50 hidden bg-black/80 ios-blur flex items-center justify-center p-4">
+        <div class="bg-card border border-borderDark rounded-3xl max-w-sm w-full p-5 text-center space-y-4 shadow-2xl relative">
+            <button onclick="closeExerciseModal()" class="absolute top-4 right-4 text-zinc-400 hover:text-white p-1 bg-oled rounded-full">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <h3 id="exerciseModalTitle" class="text-base font-bold text-white pr-6 text-left">Exercise Name</h3>
+            <div class="bg-oled rounded-xl border border-borderDark overflow-hidden flex items-center justify-center aspect-video relative shadow-inner">
+                <img id="exerciseModalGif" src="" alt="Exercise Visual" class="w-full h-full object-cover opacity-90">
+            </div>
+            <p class="text-[11px] text-zinc-400 leading-relaxed text-left font-mono">
+                Focus on mind-muscle connection. Control the eccentric (lowering) phase for maximum hypertrophy.
+            </p>
+        </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-oled/90 ios-blur border-t border-borderDark pb-[env(safe-area-inset-bottom)]">
+        <div class="max-w-md mx-auto grid grid-cols-3 h-16">
+            <button onclick="switchTab('workout')" id="tabBtn-workout" class="flex flex-col items-center justify-center gap-1 text-indigo-400 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                <span class="text-[11px] font-semibold">Current Split</span>
+            </button>
+            <button onclick="switchTab('journal')" id="tabBtn-journal" class="flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                <span class="text-[11px] font-semibold">Logs</span>
+            </button>
+            <button onclick="switchTab('protocol')" id="tabBtn-protocol" class="flex flex-col items-center justify-center gap-1 text-zinc-500 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                <span class="text-[11px] font-semibold">Plan</span>
+            </button>
+        </div>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'muscle-gain-split';
+        let firebaseConfig;
+        try { firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null; } catch(e) { firebaseConfig = null; }
+        
+        let db = null; let auth = null; let userId = null;
+
+        if (firebaseConfig && Object.keys(firebaseConfig).length > 0) {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app); auth = getAuth(app);
+        }
+
+        async function initAuth() {
+            if (!auth) { initializeUI(); return; }
+            try {
+                if (typeof __initial_auth_token !== 'undefined') await signInWithCustomToken(auth, __initial_auth_token);
+                else await signInAnonymously(auth);
+                userId = auth.currentUser?.uid;
+                setupFirestoreListeners();
+            } catch (error) { console.error("Auth Error", error); }
+            initializeUI();
+        }
+
+        function setupFirestoreListeners() {
+            if (!userId) return;
+            onSnapshot(query(collection(db, 'artifacts', appId, 'users', userId, 'journalLogs')), (snapshot) => {
+                const logs = [];
+                snapshot.forEach(doc => logs.push({ id: doc.id, ...doc.data() }));
+                journalLogs = logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                window.updateJournalStats(); window.renderJournalEntries();
+            });
+        }
+
+        // ==========================================
+        // NEW: 7-DAY HYPERTROPHY PROTOCOL (English + Visuals)
+        // ==========================================
+        const CYCLE_PROTOCOL = [
+            {
+                day: 1, shortName: "Day 1", title: "Upper Body", subtitle: "Push & Pull Focus",
+                exercises: [
+                    { id: "d1_bench", name: "Dumbbell / Barbell Bench Press", type: "lift", target: "3–4 × 8–12", sets: 4 },
+                    { id: "d1_row", name: "Bent-over Row / Seated Cable Row", type: "lift", target: "3–4 × 8–12", sets: 4 },
+                    { id: "d1_ohp", name: "Overhead Shoulder Press", type: "lift", target: "3 × 10–12", sets: 3 },
+                    { id: "d1_pulldown", name: "Lat Pulldown / Assisted Pull-ups", type: "lift", target: "3 × 10–12", sets: 3 },
+                    { id: "d1_arms", name: "Tricep Pushdowns + Bicep Curls (Superset)", type: "lift", target: "3 × 12", sets: 3 },
+                    { id: "d1_cardio", name: "10 Mins Light Cardio", type: "duration", target: "10 mins" }
+                ]
+            },
+            {
+                day: 2, shortName: "Day 2", title: "Lower Body", subtitle: "Quads & Glutes Focus",
+                exercises: [
+                    { id: "d2_squat", name: "Barbell / Goblet Squat", type: "lift", target: "3–4 × 8–12", sets: 4 },
+                    { id: "d2_thrust", name: "Hip Thrust / Glute Bridge", type: "lift", target: "3–4 × 10–12", sets: 4 },
+                    { id: "d2_lunges", name: "Walking / Reverse Lunges", type: "lift", target: "3 × 10 per leg", sets: 3 },
+                    { id: "d2_legext", name: "Leg Extension", type: "lift", target: "3 × 12–15", sets: 3 },
+                    { id: "d2_calfplank", name: "Standing Calf Raises + Plank", type: "lift", target: "3 sets", sets: 3 }
+                ]
+            },
+            {
+                day: 3, shortName: "Day 3", title: "Rest & Mobility", subtitle: "Rest / Light Mobility",
+                exercises: [
+                    { id: "d3_rest", name: "Complete Rest or Light Stretching", type: "duration", target: "Recovery" }
+                ]
+            },
+            {
+                day: 4, shortName: "Day 4", title: "Upper Body", subtitle: "Shoulder, Back & Arms Tone",
+                exercises: [
+                    { id: "d4_incpress", name: "Incline Dumbbell Press", type: "lift", target: "3 × 10–12", sets: 3 },
+                    { id: "d4_dbrow", name: "One-arm Dumbbell Row", type: "lift", target: "3 × 10–12", sets: 3 },
+                    { id: "d4_latraise", name: "Lateral Raises (Shoulder Shaping)", type: "lift", target: "3–4 × 12–15", sets: 4 },
+                    { id: "d4_facepull", name: "Face Pulls / Rear Delt Fly", type: "lift", target: "3 × 15", sets: 3 },
+                    { id: "d4_armssuper", name: "Hammer Curls + Overhead Tricep Extension", type: "lift", target: "3 × 12", sets: 3 },
+                    { id: "d4_cardio", name: "10–12 Mins Incline Walk / Cycling", type: "duration", target: "10-12 mins" }
+                ]
+            },
+            {
+                day: 5, shortName: "Day 5", title: "Lower Body", subtitle: "Posterior Chain & Core",
+                exercises: [
+                    { id: "d5_rdl", name: "Romanian Deadlift (RDL)", type: "lift", target: "3–4 × 8–12", sets: 4 },
+                    { id: "d5_legcurl", name: "Leg Curl / Hamstring Curl", type: "lift", target: "3 × 12", sets: 3 },
+                    { id: "d5_stepup", name: "Step-ups", type: "lift", target: "3 × 10 per leg", sets: 3 },
+                    { id: "d5_core", name: "Hanging Leg Raises / Cable Crunch / Russian Twist", type: "lift", target: "3 × 15", sets: 3 }
+                ]
+            },
+            {
+                day: 6, shortName: "Day 6", title: "Rest & Recovery", subtitle: "Rest",
+                exercises: [ { id: "d6_rest", name: "Complete Rest Day", type: "duration", target: "Recovery" } ]
+            },
+            {
+                day: 7, shortName: "Day 7", title: "Rest & Recovery", subtitle: "Rest",
+                exercises: [ { id: "d7_rest", name: "Complete Rest Day", type: "duration", target: "Recovery" } ]
+            }
+        ];
+
+        const STORAGE = { DAY: 'muscle_split_day', DRAFTS: 'muscle_split_drafts', LOGS: 'muscle_split_logs' };
+        let currentDayNumber = parseInt(localStorage.getItem(STORAGE.DAY)) || 1;
+        let dayDrafts = JSON.parse(localStorage.getItem(STORAGE.DRAFTS) || '{}');
+        let journalLogs = JSON.parse(localStorage.getItem(STORAGE.LOGS) || '[]');
+        let timerInterval = null; let remainingSeconds = 90;
+
+        function initializeUI() {
+            window.renderDayPills();
+            window.loadDayWorkout(currentDayNumber);
+            window.updateJournalStats();
+            window.renderJournalEntries();
+        }
+
+        window.renderDayPills = function() {
+            document.getElementById('daySelectorContainer').innerHTML = CYCLE_PROTOCOL.map(d => `
+                <button onclick="selectCycleDay(${d.day})" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                    d.day === currentDayNumber 
+                    ? 'bg-indigo-500 text-white border-indigo-400 shadow-md' 
+                    : 'bg-card text-zinc-400 border-borderDark hover:text-zinc-200'
+                }">${d.shortName}</button>
+            `).join('');
+        };
+
+        window.selectCycleDay = function(dayNum) {
+            currentDayNumber = dayNum; localStorage.setItem(STORAGE.DAY, String(dayNum));
+            window.renderDayPills(); window.loadDayWorkout(dayNum);
+        };
+
+        window.advanceToNextDay = function() { window.selectCycleDay(currentDayNumber >= 7 ? 1 : currentDayNumber + 1); };
+
+        function getDraftSet(draft, exId) {
+            return (draft.sets && draft.sets[exId]) || {
+                s1w: '', s1r: '', s1d: false,
+                s2w: '', s2r: '', s2d: false,
+                s3w: '', s3r: '', s3d: false,
+                s4w: '', s4r: '', s4d: false
+            };
+        }
+
+        window.loadDayWorkout = function(dayNum) {
+            const dayObj = CYCLE_PROTOCOL.find(d => d.day === dayNum);
+            document.getElementById('currentDayTag').textContent = `DAY ${dayObj.day}`;
+            document.getElementById('currentDayTitle').textContent = dayObj.title;
+            document.getElementById('currentDaySubtitle').textContent = dayObj.subtitle;
+
+            const draft = dayDrafts[dayNum] || { sets: {}, note: '' };
+            document.getElementById('workoutNoteInput').value = draft.note || '';
+
+            document.getElementById('exercisesContainer').innerHTML = dayObj.exercises.map((ex, idx) => {
+                const s = getDraftSet(draft, ex.id);
+
+                if (ex.type === 'duration') {
+                    return `
+                        <div class="bg-card border border-borderDark rounded-2xl p-4 flex items-center justify-between">
+                            <div class="cursor-pointer group" onclick="showExerciseVisual('${ex.name}')">
+                                <h3 class="text-sm font-bold text-white flex items-center gap-1.5">${ex.name} <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-indigo-400 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></h3>
+                                <p class="text-xs text-indigo-400 mt-1">Target: ${ex.target}</p>
+                            </div>
+                            <input type="checkbox" data-ex="${ex.id}" data-field="s1d" ${s.s1d ? 'checked' : ''} onchange="handleSetChange()" class="w-6 h-6 rounded accent-indigo-500 cursor-pointer">
+                        </div>`;
+                }
+
+                // Dynamic Sets Generator (Supports 3 or 4 sets)
+                const renderSet = (num, w, r, d) => `
+                    <div class="grid grid-cols-12 gap-2 items-center p-2 rounded-xl ${d ? 'bg-indigo-900/30' : 'bg-oled/80 border border-borderDark/70'}">
+                        <div class="col-span-3 text-xs font-bold text-zinc-300">Set ${num}</div>
+                        <div class="col-span-4"><input type="number" placeholder="kg/lb" value="${w}" data-ex="${ex.id}" data-field="s${num}w" oninput="handleSetChange()" class="w-full bg-card border border-borderDark rounded-lg py-1 px-2 text-center text-sm text-white"></div>
+                        <div class="col-span-3"><input type="number" placeholder="reps" value="${r}" data-ex="${ex.id}" data-field="s${num}r" oninput="handleSetChange()" class="w-full bg-card border border-borderDark rounded-lg py-1 px-1 text-center text-sm text-white"></div>
+                        <div class="col-span-2 flex justify-end"><input type="checkbox" data-ex="${ex.id}" data-field="s${num}d" ${d ? 'checked' : ''} onchange="handleSetChange(true)" class="w-5 h-5 rounded accent-indigo-500"></div>
+                    </div>`;
+
+                let setsHtml = '';
+                if (ex.type === 'lift') {
+                    for(let i=1; i<=(ex.sets || 3); i++) {
+                        setsHtml += renderSet(i, s[`s${i}w`], s[`s${i}r`], s[`s${i}d`]);
+                    }
+                }
+
+                return `
+                    <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-2">
+                        <h3 class="text-sm font-bold text-white mb-2 cursor-pointer w-fit flex items-center group" onclick="showExerciseVisual('${ex.name}')">
+                            ${idx + 1}. ${ex.name} 
+                            <span class="text-xs font-normal text-indigo-400 ml-1">(${ex.target})</span>
+                            <svg class="w-4 h-4 text-zinc-500 ml-2 group-hover:text-indigo-400 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </h3>
+                        ${setsHtml}
+                    </div>`;
+            }).join('');
+            updateProgress();
+        };
+
+        window.handleSetChange = function(triggerRest = false) {
+            saveDraftWorkout();
+            updateProgress();
+            if(triggerRest) window.startRestTimer(90, false);
+        };
+
+        window.saveDraftWorkout = function() {
+            const dayObj = CYCLE_PROTOCOL.find(d => d.day === currentDayNumber);
+            const setsData = {};
+            dayObj.exercises.forEach(ex => {
+                const getVal = (f) => { const el = document.querySelector(`input[data-ex="${ex.id}"][data-field="${f}"]`); return el ? (el.type === 'checkbox' ? el.checked : el.value) : ''; };
+                setsData[ex.id] = { 
+                    name: ex.name, type: ex.type, setsCount: ex.sets || 3,
+                    s1w: getVal('s1w'), s1r: getVal('s1r'), s1d: getVal('s1d'), 
+                    s2w: getVal('s2w'), s2r: getVal('s2r'), s2d: getVal('s2d'), 
+                    s3w: getVal('s3w'), s3r: getVal('s3r'), s3d: getVal('s3d'),
+                    s4w: getVal('s4w'), s4r: getVal('s4r'), s4d: getVal('s4d')
+                };
+            });
+            dayDrafts[currentDayNumber] = { sets: setsData, note: document.getElementById('workoutNoteInput').value };
+            localStorage.setItem(STORAGE.DRAFTS, JSON.stringify(dayDrafts));
+        };
+
+        function updateProgress() {
+            let total = 0; let done = 0;
+            CYCLE_PROTOCOL.find(d => d.day === currentDayNumber).exercises.forEach(ex => {
+                if(ex.type === 'duration'){ total+=1; if(document.querySelector(`input[data-ex="${ex.id}"][data-field="s1d"]`)?.checked) done+=1; }
+                else { 
+                    const numSets = ex.sets || 3;
+                    total += numSets; 
+                    for(let n=1; n<=numSets; n++) { 
+                        if(document.querySelector(`input[data-ex="${ex.id}"][data-field="s${n}d"]`)?.checked) done+=1; 
+                    } 
+                }
+            });
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            document.getElementById('workoutProgressText').textContent = `${done} / ${total} Sets`;
+            document.getElementById('workoutProgressBar').style.width = `${pct}%`;
+        }
+
+        window.completeAndLogWorkout = async function() {
+            saveDraftWorkout();
+            const draft = dayDrafts[currentDayNumber];
+            const entry = { id: 'log_'+Date.now(), timestamp: new Date().toISOString(), dayNumber: currentDayNumber, note: draft.note, exercises: draft.sets };
+            
+            if (db && userId) { try { await setDoc(doc(db, 'artifacts', appId, 'users', userId, 'journalLogs', entry.id), entry); } catch(e){} }
+            else { journalLogs.unshift(entry); localStorage.setItem(STORAGE.LOGS, JSON.stringify(journalLogs)); updateJournalStats(); renderJournalEntries(); }
+            
+            dayDrafts[currentDayNumber] = { sets: {}, note: '' }; localStorage.setItem(STORAGE.DRAFTS, JSON.stringify(dayDrafts));
+            window.advanceToNextDay(); window.switchTab('journal');
+        };
+
+        window.updateJournalStats = function() { document.getElementById('statTotalSessions').textContent = journalLogs.length; };
+
+        window.renderJournalEntries = function() {
+            const txt = (document.getElementById('journalSearchInput')?.value || '').toLowerCase();
+            document.getElementById('journalEntriesContainer').innerHTML = journalLogs.filter(l => l.note?.toLowerCase().includes(txt) || `day ${l.dayNumber}`.includes(txt)).map(entry => {
+                const exHtml = Object.values(entry.exercises).map(ex => {
+                    if(ex.type==='duration') return `<div class="text-xs text-zinc-400 py-1">${ex.name} - ${ex.s1d?'Done':'Skipped'}</div>`;
+                    
+                    let setsStr = [];
+                    for(let i=1; i<=(ex.setsCount || 3); i++) {
+                        setsStr.push(`S${i}: ${ex[`s${i}w`]||0}x${ex[`s${i}r`]||0}`);
+                    }
+                    
+                    return `<div class="text-xs py-1 border-b border-borderDark/40">
+                        <div class="text-zinc-200">${ex.name}</div>
+                        <div class="text-[10px] text-zinc-500 font-mono mt-0.5">${setsStr.join(' | ')}</div>
+                    </div>`;
+                }).join('');
+                return `<div class="bg-card border border-borderDark p-4 rounded-xl">
+                    <div class="text-xs font-bold text-indigo-400 mb-2">Day ${entry.dayNumber} • ${new Date(entry.timestamp).toLocaleDateString()}</div>
+                    ${entry.note ? `<div class="text-xs text-zinc-300 italic mb-2">"${entry.note}"</div>` : ''}
+                    <div>${exHtml}</div>
+                </div>`;
+            }).join('');
+        };
+
+        // UI Helpers
+        window.switchTab = (tab) => {
+            ['workout', 'journal', 'protocol'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`tabBtn-${t}`).className = `flex flex-col items-center justify-center gap-1 transition ${t===tab ? 'text-indigo-400':'text-zinc-500'}`;
+            });
+            window.scrollTo(0,0);
+        };
+        window.openTimerModal = () => { document.getElementById('timerModal').classList.remove('hidden'); };
+        window.closeTimerModal = () => document.getElementById('timerModal').classList.add('hidden');
+        window.startRestTimer = (sec) => {
+            clearInterval(timerInterval); remainingSeconds = sec;
+            timerInterval = setInterval(() => {
+                remainingSeconds--;
+                const m = String(Math.floor(remainingSeconds/60)).padStart(2,'0'), s = String(remainingSeconds%60).padStart(2,'0');
+                document.getElementById('modalTimerDisplay').textContent = `${m}:${s}`;
+                document.getElementById('headerTimerText').textContent = `Rest ${m}:${s}`;
+                if(remainingSeconds<=0) { clearInterval(timerInterval); document.getElementById('headerTimerText').textContent = 'Ready'; }
+            }, 1000);
+        };
+        window.stopRestTimer = () => { clearInterval(timerInterval); document.getElementById('headerTimerText').textContent = 'Rest Timer'; document.getElementById('modalTimerDisplay').textContent = '00:00'; };
+        
+        // Exercise Visual Modal Handlers
+        const EXERCISE_VISUALS = {
+            "Dumbbell / Barbell Bench Press": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Press.gif",
+            "Bent-over Row / Seated Cable Row": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Seated-Cable-Row.gif",
+            "Overhead Shoulder Press": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Shoulder-Press.gif",
+            "Lat Pulldown / Assisted Pull-ups": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Lat-Pulldown.gif",
+            "Tricep Pushdowns + Bicep Curls (Superset)": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Pushdown.gif",
+            "Barbell / Goblet Squat": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Squat.gif",
+            "Hip Thrust / Glute Bridge": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Glute-Bridge.gif",
+            "Walking / Reverse Lunges": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Lunge.gif",
+            "Leg Extension": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Leg-Extension.gif",
+            "Standing Calf Raises + Plank": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Calf-Raise.gif",
+            "Incline Dumbbell Press": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Incline-Dumbbell-Press.gif",
+            "One-arm Dumbbell Row": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Row.gif",
+            "Lateral Raises (Shoulder Shaping)": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Lateral-Raise.gif",
+            "Face Pulls / Rear Delt Fly": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Face-Pull.gif",
+            "Hammer Curls + Overhead Tricep Extension": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Hammer-Curl.gif",
+            "Romanian Deadlift (RDL)": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Romanian-Deadlift.gif",
+            "Leg Curl / Hamstring Curl": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Leg-Curl.gif",
+            "Step-ups": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Step-up.gif",
+            "Hanging Leg Raises / Cable Crunch / Russian Twist": "https://fitnessprogramer.com/wp-content/uploads/2021/02/Hanging-Leg-Raise.gif"
+        };
+
+        window.showExerciseVisual = (name) => {
+            const cleanName = name.split('(')[0].trim(); // Clean up title
+            document.getElementById('exerciseModalTitle').textContent = cleanName;
+            
+            const gifUrl = EXERCISE_VISUALS[name] || `https://placehold.co/600x400/121216/6366F1?text=${encodeURIComponent(cleanName)}`;
+            const imgEl = document.getElementById('exerciseModalGif');
+            
+            imgEl.style.opacity = '0.4'; // Dim while loading
+            imgEl.src = gifUrl;
+            
+            imgEl.onload = () => { imgEl.style.opacity = '1'; };
+            imgEl.onerror = function() {
+                this.onerror = null;
+                this.src = `https://placehold.co/600x400/121216/6366F1?text=Visual+Unavailable`;
+                this.style.opacity = '1';
+            };
+            
+            document.getElementById('exerciseModal').classList.remove('hidden');
+        };
+        window.closeExerciseModal = () => document.getElementById('exerciseModal').classList.add('hidden');
+        
+        window.onload = initAuth;
+    </script>
+</body>
+</html>
